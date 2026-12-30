@@ -1,6 +1,8 @@
 ---
-name: "domain-name-finder"
-description: "Use when asked to brainstorm brandable names, check domain availability or prices, or vet a chosen name (web use, company register, trademarks, social handles, meaning) before buying."
+name: domain-name-finder
+description: Use when asked to brainstorm brandable names, check domain availability or prices, or vet a chosen name (web use, company register, trademarks, social handles, meaning) before buying.
+license: MIT
+compatibility: Works with any agent that supports Agent Skills. Needs web access; Python 3 and a browser are optional.
 ---
 
 # Domain name finder
@@ -12,22 +14,25 @@ From the request take: what the site does, language(s), target TLDs (ask if uncl
 Generate 50-80 candidates that are short, easy to say and spell, and hint at what the site does. Mix descriptive words, animals or mascots, and local slang. Avoid ä/ö, or flag it.
 
 ## 3. Check availability
-- Bulk check .com and other gTLDs with the Vercel `search_domains` tool (up to 200 names). It returns first-year and renewal price in USD. It does not buy anything.
-- Vercel reports TLDs it does not sell (seen with .fi and .in) as unavailable. Never read that as taken. To confirm the tool supports a TLD, check a gibberish name on it.
-- For those TLDs use RDAP. Find the server in https://data.iana.org/rdap/dns.json, then web-fetch `<server>/domain/<name>`. Known: .fi `https://rdap.fi/rdap/rdap/domain/<name>`, .in `https://rdap.nixiregistry.in/rdap/domain/<name>`. .io is not listed.
-- A JSON record means registered. A client error most likely means unregistered, but say it is not confirmed. If unsure of a server, test a known registered domain first.
-- A rate-limit error says nothing about the name. Retry once later, one at a time; otherwise drop it or mark it unchecked.
-- The shell cannot reach RDAP hosts; use web fetch. Results may be stored copies.
-- Check the gTLD first and run RDAP only for names that pass it.
+Use whatever your environment offers. No particular vendor tool is required.
+
+1. **Script** (needs Python 3 and network access): `python3 scripts/check_domains.py name.com name.fi`, run from this skill's folder. It reports `registered`, `likely-free` or `unknown`.
+2. **Web fetch** (if the shell has no network): find the RDAP server for the TLD in https://data.iana.org/rdap/dns.json, then fetch `<server>/domain/<name>`. A domain record means registered. A 404 most likely means unregistered. Other errors tell you nothing.
+3. **Registrar or domain search tool** (optional, for example an MCP connector): useful for bulk checks and prices. Such a tool may report TLDs it does not sell as unavailable, so test it with a gibberish name before trusting it for a TLD.
+
+Rules:
+- Some TLDs have no listed RDAP server (for example .io). Use a registrar tool or website for those.
+- On a rate limit, retry once later, one at a time; otherwise mark the name unchecked.
+- Never call a name free on an `unknown` result. A registrar confirms availability and price.
 
 ## 4. Present the shortlist
 Table: name, meaning, why it works. Then a top pick, prices, and caveats (confirm at a registrar, trademarks not yet checked). List only names that passed.
 
 ## 5. Full check of a chosen name (when asked)
-Write a short report document covering:
+Write a short report covering (mark any step your tools cannot do as not checked):
 1. Exact-name web search.
 2. Company register of the target market. Example for Finland: `https://avoindata.prh.fi/opendata-ytj-api/v3/companies?name=<name>`.
-3. Trademarks on TMview in a browser: the exact name, then each half of the name, filtered to relevant offices. List close marks with owner, class and status.
+3. Trademarks on TMview (needs a browser; if you have none, give the user the steps): the exact name, then each half of the name, filtered to relevant offices. List close marks with owner, class and status.
 4. Handles on Instagram, TikTok, X, YouTube, Facebook. A missing profile does not guarantee the handle can be registered. Do not sign in; decline optional cookies.
 5. Typo and alternative domains with renewal prices, since cheap first years often renew high.
 6. Meaning, slang or negative undertones, pronunciation and spelling traps.

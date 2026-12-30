@@ -1,6 +1,6 @@
 # domain-name-finder
 
-A Claude skill that brainstorms brandable names, checks whether their domains are free, and vets the one you pick.
+An [Agent Skill](https://agentskills.io) that brainstorms brandable names, checks whether their domains are free, and vets the one you pick.
 
 ## What it does
 
@@ -11,20 +11,35 @@ A Claude skill that brainstorms brandable names, checks whether their domains ar
 
 ## Requirements
 
-- The Vercel connector (`search_domains`) for bulk checks and prices
-- Web search and web fetch for RDAP and research
-- A browser tool for trademark and social handle checks
+- An agent that supports the `SKILL.md` format
+- Web access (search and fetch, or a shell with network)
+- Optional: Python 3 for the bundled RDAP checker, a browser tool for trademark and social handle checks, and a registrar or domain search tool for prices
 
 ## Install
+
+```bash
+git clone https://github.com/ekansh005/domain-name-finder
+```
+
+Then copy the skill to the folder your agent reads.
+
+Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode:
+
+```bash
+mkdir -p ~/.agents/skills
+cp -r domain-name-finder/skills/domain-name-finder ~/.agents/skills/
+```
 
 Claude Code:
 
 ```bash
-git clone https://github.com/ekansh005/domain-name-finder
+mkdir -p ~/.claude/skills
 cp -r domain-name-finder/skills/domain-name-finder ~/.claude/skills/
 ```
 
 Claude app: zip the `skills/domain-name-finder` folder and upload it as a skill.
+
+Folder locations can change, so check your agent's documentation. For an agent without skill support, point it at `SKILL.md` in your prompt or instructions file.
 
 ## Use
 
